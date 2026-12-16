@@ -228,6 +228,7 @@
   "resolveRolesBeforeSaving": "Resolve all characters before saving.",
   "scriptFileError": "The selected file could not be read.",
   "scriptImportError": "The script could not be imported.",
+  "scriptImportedPublicationFailed": "The script was saved locally. Its availability couldn't be changed.",
   "scriptInvalidJson": "The selected file is not valid JSON.",
   "scriptInvalidStructure": "This is not a valid BOTC script file.",
   "scriptInvalidMetadata": "The script metadata is incomplete or invalid.",

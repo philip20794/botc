@@ -228,6 +228,7 @@
   "resolveRolesBeforeSaving": "Ordne vor dem Speichern alle Charaktere zu.",
   "scriptFileError": "Die ausgewählte Datei konnte nicht gelesen werden.",
   "scriptImportError": "Das Skript konnte nicht importiert werden.",
+  "scriptImportedPublicationFailed": "Das Skript wurde lokal gespeichert. Die Freigabe konnte nicht geändert werden.",
   "scriptInvalidJson": "Die ausgewählte Datei ist kein gültiges JSON.",
   "scriptInvalidStructure": "Dies ist keine gültige BOTC-Skriptdatei.",
   "scriptInvalidMetadata": "Die Metadaten des Skripts sind unvollständig oder ungültig.",

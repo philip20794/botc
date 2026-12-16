@@ -715,6 +715,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scriptImportError => 'The script could not be imported.';
 
   @override
+  String get scriptImportedPublicationFailed =>
+      'The script was saved locally. Its availability couldn\'t be changed.';
+
+  @override
   String get scriptInvalidJson => 'The selected file is not valid JSON.';
 
   @override

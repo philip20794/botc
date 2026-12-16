@@ -5,6 +5,7 @@ import 'package:blood_on_the_clocktower/components/app_background.dart';
 import 'package:blood_on_the_clocktower/components/grimoire_ui.dart';
 import 'package:blood_on_the_clocktower/l10n/app_localizations.dart';
 import 'package:blood_on_the_clocktower/models/script_import.dart';
+import 'package:blood_on_the_clocktower/services/account_service.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
 import 'package:blood_on_the_clocktower/services/script_service.dart';
 import 'package:blood_on_the_clocktower/theme/grimoire_theme.dart';
@@ -239,6 +240,8 @@ class ScriptImportPreviewScreen extends StatefulWidget {
 class _ScriptImportPreviewScreenState extends State<ScriptImportPreviewScreen> {
   late ScriptImportResult _draft;
   late final TextEditingController _nameController;
+  String? _savedScriptId;
+  String? _publicationOwner;
   bool _isSaving = false;
   double? _storytellerComplexity;
   double? _playerComplexity;
@@ -280,26 +283,43 @@ class _ScriptImportPreviewScreenState extends State<ScriptImportPreviewScreen> {
     if (mounted) setState(() => _draft = mapped);
   }
 
-  Future<void> _confirmImport() async {
+  Future<void> _confirmImport(String? publisherId) async {
     final namedDraft = _draft.withName(_nameController.text);
     if (!namedDraft.canBeConfirmed || _isSaving) return;
+    final scripts = context.read<ScriptService>();
+    final strings = AppLocalizations.of(context)!;
+    final retrying = _savedScriptId != null;
+    var savedLocally = false;
     setState(() => _isSaving = true);
     try {
-      await context.read<ScriptService>().confirmImport(
-            namedDraft,
-            storytellerComplexity: _storytellerComplexity,
-            playerComplexity: _playerComplexity,
-          );
+      final script = await scripts.confirmImport(
+        namedDraft,
+        scriptId: _savedScriptId,
+        storytellerComplexity: _storytellerComplexity,
+        playerComplexity: _playerComplexity,
+      );
+      _savedScriptId = script.id;
+      savedLocally = true;
+      if (publisherId != null || retrying) {
+        await scripts.setPublication(
+          script.id,
+          makePublic: publisherId != null,
+          publisherId: publisherId,
+        );
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.scriptSaved)),
+        SnackBar(content: Text(strings.scriptSaved)),
       );
       Navigator.of(context).pop(true);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)!.scriptImportError)),
+            content: Text(savedLocally
+                ? strings.scriptImportedPublicationFailed
+                : strings.scriptImportError),
+          ),
         );
       }
     } finally {
@@ -328,6 +348,9 @@ class _ScriptImportPreviewScreenState extends State<ScriptImportPreviewScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final draft = _draft;
+    final adminId = context.select<AccountService?, String?>(
+      (account) => account?.isAdmin == true ? account?.userId : null,
+    );
     final canSave = draft.withName(_nameController.text).canBeConfirmed;
     return AppBackground(
       child: Theme(
@@ -358,8 +381,21 @@ class _ScriptImportPreviewScreenState extends State<ScriptImportPreviewScreen> {
                         enabled: !_isSaving,
                         textCapitalization: TextCapitalization.sentences,
                         onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(labelText: strings.scriptName),
+                        decoration:
+                            InputDecoration(labelText: strings.scriptName),
                       ),
+                      if (adminId != null)
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(strings.scriptMakePublic),
+                          value: _publicationOwner == adminId,
+                          onChanged: _isSaving
+                              ? null
+                              : (value) => setState(
+                                    () => _publicationOwner =
+                                        value ? adminId : null,
+                                  ),
+                        ),
                       if (draft.author != null)
                         Text(strings.scriptAuthor(draft.author!)),
                       Text(strings.scriptRoleCount(draft.roles.length)),
@@ -429,7 +465,11 @@ class _ScriptImportPreviewScreenState extends State<ScriptImportPreviewScreen> {
                 ),
               ElevatedButton(
                 key: const ValueKey('scriptImportConfirm'),
-                onPressed: canSave && !_isSaving ? _confirmImport : null,
+                onPressed: canSave && !_isSaving
+                    ? () => _confirmImport(
+                          adminId == _publicationOwner ? adminId : null,
+                        )
+                    : null,
                 child: Text(strings.confirmImport),
               ),
             ],

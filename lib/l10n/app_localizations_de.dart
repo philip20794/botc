@@ -721,6 +721,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scriptImportError => 'Das Skript konnte nicht importiert werden.';
 
   @override
+  String get scriptImportedPublicationFailed =>
+      'Das Skript wurde lokal gespeichert. Die Freigabe konnte nicht geändert werden.';
+
+  @override
   String get scriptInvalidJson =>
       'Die ausgewählte Datei ist kein gültiges JSON.';
 
