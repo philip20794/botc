@@ -122,6 +122,462 @@ abstract class AppLocalizations {
   /// **'Einstellungen'**
   String get settings;
 
+  /// No description provided for @account.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get account;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden'**
+  String get accountSignIn;
+
+  /// No description provided for @accountRegister.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto erstellen'**
+  String get accountRegister;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Angemeldet'**
+  String get accountSignedIn;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail-Adresse'**
+  String get accountEmail;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get accountPassword;
+
+  /// No description provided for @accountPasswordRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib dein Passwort ein.'**
+  String get accountPasswordRequired;
+
+  /// No description provided for @accountWeakPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort braucht mindestens 6 Zeichen.'**
+  String get accountWeakPassword;
+
+  /// No description provided for @accountInvalidEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib eine gültige E-Mail-Adresse ein.'**
+  String get accountInvalidEmail;
+
+  /// No description provided for @accountEmailInUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese E-Mail-Adresse gibt es bereits ein Konto.'**
+  String get accountEmailInUse;
+
+  /// No description provided for @accountInvalidCredentials.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfe deine E-Mail-Adresse und dein Passwort.'**
+  String get accountInvalidCredentials;
+
+  /// No description provided for @accountNetworkError.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung möglich. Versuche es erneut.'**
+  String get accountNetworkError;
+
+  /// No description provided for @accountActionFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kontoaktion ist fehlgeschlagen. Versuche es erneut.'**
+  String get accountActionFailed;
+
+  /// No description provided for @accountProfileFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Kontoprofil konnte nicht geladen oder erstellt werden.'**
+  String get accountProfileFailed;
+
+  /// No description provided for @accountRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get accountRetry;
+
+  /// No description provided for @accountAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Administrator'**
+  String get accountAdmin;
+
+  /// No description provided for @scriptMakePublic.
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle verfügbar machen'**
+  String get scriptMakePublic;
+
+  /// No description provided for @scriptSaveFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.'**
+  String get scriptSaveFailed;
+
+  /// No description provided for @scriptDeleteRequiresPublisher.
+  ///
+  /// In de, this message translates to:
+  /// **'Melde dich zum Löschen mit dem Admin-Konto an, das dieses Skript freigegeben hat.'**
+  String get scriptDeleteRequiresPublisher;
+
+  /// No description provided for @statistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get statistics;
+
+  /// No description provided for @statsOverview.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht'**
+  String get statsOverview;
+
+  /// No description provided for @statsRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Charaktere'**
+  String get statsRoles;
+
+  /// No description provided for @statsScripts.
+  ///
+  /// In de, this message translates to:
+  /// **'Skripte'**
+  String get statsScripts;
+
+  /// No description provided for @statsHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Spielverlauf'**
+  String get statsHistory;
+
+  /// No description provided for @statsGlobal.
+  ///
+  /// In de, this message translates to:
+  /// **'Globale Statistik'**
+  String get statsGlobal;
+
+  /// No description provided for @statsGames.
+  ///
+  /// In de, this message translates to:
+  /// **'Spiele'**
+  String get statsGames;
+
+  /// No description provided for @statsAvgDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Spieldauer'**
+  String get statsAvgDuration;
+
+  /// No description provided for @statsAvgPlayers.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Spieler'**
+  String get statsAvgPlayers;
+
+  /// No description provided for @statsVictories.
+  ///
+  /// In de, this message translates to:
+  /// **'Siege nach Team'**
+  String get statsVictories;
+
+  /// No description provided for @statsGoodWins.
+  ///
+  /// In de, this message translates to:
+  /// **'Siege Gut'**
+  String get statsGoodWins;
+
+  /// No description provided for @statsEvilWins.
+  ///
+  /// In de, this message translates to:
+  /// **'Siege Böse'**
+  String get statsEvilWins;
+
+  /// No description provided for @statsAvgDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Tage pro Spiel'**
+  String get statsAvgDays;
+
+  /// No description provided for @statsAvgNights.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Nächte pro Spiel'**
+  String get statsAvgNights;
+
+  /// No description provided for @statsDayDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Dauer eines Tages'**
+  String get statsDayDuration;
+
+  /// No description provided for @statsNightDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Dauer einer Nacht'**
+  String get statsNightDuration;
+
+  /// No description provided for @statsDeaths.
+  ///
+  /// In de, this message translates to:
+  /// **'Erfasste Todesfälle'**
+  String get statsDeaths;
+
+  /// No description provided for @statsRevivals.
+  ///
+  /// In de, this message translates to:
+  /// **'Erfasste Wiederbelebungen'**
+  String get statsRevivals;
+
+  /// No description provided for @statsCompareRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Charakter-Rangliste'**
+  String get statsCompareRoles;
+
+  /// No description provided for @statsCompareScripts.
+  ///
+  /// In de, this message translates to:
+  /// **'Skriptvergleich'**
+  String get statsCompareScripts;
+
+  /// No description provided for @statsAppearances.
+  ///
+  /// In de, this message translates to:
+  /// **'Einsätze'**
+  String get statsAppearances;
+
+  /// No description provided for @statsWinRate.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewinnquote'**
+  String get statsWinRate;
+
+  /// No description provided for @statsWins.
+  ///
+  /// In de, this message translates to:
+  /// **'Siege'**
+  String get statsWins;
+
+  /// No description provided for @statsLosses.
+  ///
+  /// In de, this message translates to:
+  /// **'Niederlagen'**
+  String get statsLosses;
+
+  /// No description provided for @statsRoleChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollenwechsel'**
+  String get statsRoleChanges;
+
+  /// No description provided for @statsSortWinRate.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewinnquote'**
+  String get statsSortWinRate;
+
+  /// No description provided for @statsSortAppearances.
+  ///
+  /// In de, this message translates to:
+  /// **'Einsätze'**
+  String get statsSortAppearances;
+
+  /// No description provided for @statsSortWins.
+  ///
+  /// In de, this message translates to:
+  /// **'Siege'**
+  String get statsSortWins;
+
+  /// No description provided for @statsSortName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get statsSortName;
+
+  /// No description provided for @statsSortBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortieren nach'**
+  String get statsSortBy;
+
+  /// No description provided for @statsFindRole.
+  ///
+  /// In de, this message translates to:
+  /// **'Charakter suchen'**
+  String get statsFindRole;
+
+  /// No description provided for @statsNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine passenden Charaktere gefunden.'**
+  String get statsNoResults;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Statistikdaten vorhanden. Die Auswertung läuft nach dem ersten Upload automatisch.'**
+  String get statsEmpty;
+
+  /// No description provided for @statsEmptyRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Charakterstatistiken vorhanden.'**
+  String get statsEmptyRoles;
+
+  /// No description provided for @statsEmptyScripts.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Skriptstatistiken vorhanden.'**
+  String get statsEmptyScripts;
+
+  /// No description provided for @statsError.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistiken konnten nicht geladen werden. Bitte Verbindung prüfen.'**
+  String get statsError;
+
+  /// No description provided for @statsRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get statsRetry;
+
+  /// No description provided for @statsRefresh.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktualisieren'**
+  String get statsRefresh;
+
+  /// No description provided for @statsDemoNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Enthält simulierte Testspiele. Die Ergebnisse sind noch nicht repräsentativ.'**
+  String get statsDemoNotice;
+
+  /// No description provided for @statsDemoGames.
+  ///
+  /// In de, this message translates to:
+  /// **'Testspiele'**
+  String get statsDemoGames;
+
+  /// No description provided for @statsAbout.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Werte stammen aus anonymisierten, abgeschlossenen Partien. Sie werden ungefähr alle 15 Minuten aktualisiert.'**
+  String get statsAbout;
+
+  /// No description provided for @statsMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'Min.'**
+  String get statsMinutes;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Durchschnitt'**
+  String get statsAverage;
+
+  /// No description provided for @statsDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Details'**
+  String get statsDetails;
+
+  /// No description provided for @statsCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Skript'**
+  String get statsCustom;
+
+  /// No description provided for @statsStandard.
+  ///
+  /// In de, this message translates to:
+  /// **'Standardskript'**
+  String get statsStandard;
+
+  /// No description provided for @statsTop50.
+  ///
+  /// In de, this message translates to:
+  /// **'Es werden höchstens 50 Skripte nach Spielanzahl geladen.'**
+  String get statsTop50;
+
+  /// No description provided for @statsRoleNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollen werden nach tatsächlicher Startrolle gezählt; für Siege zählt das Team am Spielende.'**
+  String get statsRoleNote;
+
+  /// No description provided for @statsSmallSample.
+  ///
+  /// In de, this message translates to:
+  /// **'Wenig Daten – Gewinnquoten sind noch nicht aussagekräftig.'**
+  String get statsSmallSample;
+
+  /// No description provided for @statsChronicleNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Todesfälle und Wiederbelebungen zählen nur Ereignisse, die in der Spielchronik erfasst wurden.'**
+  String get statsChronicleNote;
+
+  /// No description provided for @statsNoDateFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamter Zeitraum'**
+  String get statsNoDateFilter;
+
+  /// No description provided for @statsAppearanceDemo.
+  ///
+  /// In de, this message translates to:
+  /// **'Davon Testeinsätze'**
+  String get statsAppearanceDemo;
+
+  /// No description provided for @statsScriptRoleCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollen im Skript'**
+  String get statsScriptRoleCount;
+
+  /// No description provided for @statsPlayedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespielt in'**
+  String get statsPlayedIn;
+
+  /// No description provided for @statsDetailsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistikdetails'**
+  String get statsDetailsTitle;
+
+  /// No description provided for @statisticsPlaceholder.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier werden künftig die Spielstatistiken angezeigt.'**
+  String get statisticsPlaceholder;
+
   /// No description provided for @email.
   ///
   /// In de, this message translates to:
@@ -403,6 +859,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Layout-Einstellungen'**
   String get layoutSettings;
+
+  /// No description provided for @resetLayoutDefaults.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Standardwerte zurücksetzen'**
+  String get resetLayoutDefaults;
 
   /// No description provided for @rules.
   ///
@@ -871,6 +1333,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Skriptvorschau'**
   String get scriptPreview;
+
+  /// No description provided for @scriptName.
+  ///
+  /// In de, this message translates to:
+  /// **'Skriptname'**
+  String get scriptName;
+
+  /// No description provided for @enterScriptNameBeforeSaving.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib vor dem Speichern einen Skriptnamen ein.'**
+  String get enterScriptNameBeforeSaving;
 
   /// No description provided for @scriptAuthor.
   ///

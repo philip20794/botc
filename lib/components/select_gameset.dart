@@ -2,10 +2,12 @@ import 'package:blood_on_the_clocktower/l10n/app_localizations.dart';
 import 'package:blood_on_the_clocktower/components/script_complexity_summary.dart';
 import 'package:blood_on_the_clocktower/models/botc_script.dart';
 import 'package:blood_on_the_clocktower/screens/custom_script_import_screen.dart';
+import 'package:blood_on_the_clocktower/services/account_service.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
 import 'package:blood_on_the_clocktower/services/game_state_service.dart';
 import 'package:blood_on_the_clocktower/services/script_service.dart';
 import 'package:blood_on_the_clocktower/theme/grimoire_theme.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,6 +28,7 @@ class SelectGameset extends StatelessWidget {
 
   Future<void> _selectScript(BuildContext context, String id) async {
     if (disabled) return;
+    if (!context.read<ScriptService>().canSelectScript(id)) return;
     final gameState = context.read<GameStateService>();
     if (gameState.gameIsRunning()) {
       _showMessage(
@@ -57,21 +60,22 @@ class SelectGameset extends StatelessWidget {
         data: _customScriptTheme(Theme.of(context)),
         child: SafeArea(
           child: Consumer<ScriptService>(
-            builder: (context, scripts, _) => ListView(
+            builder: (managerContext, scripts, _) => ListView(
               shrinkWrap: true,
               children: [
-                ListTile(
-                  leading: const Icon(Icons.tune),
-                  title: Text(strings.editComplexities),
-                  subtitle: ScriptComplexitySummary(
-                    scriptId: scripts.selectedScriptId,
+                if (scripts.canEditScript(scripts.selectedScriptId))
+                  ListTile(
+                    leading: const Icon(Icons.tune),
+                    title: Text(strings.editComplexities),
+                    subtitle: ScriptComplexitySummary(
+                      scriptId: scripts.selectedScriptId,
+                    ),
+                    onTap: () async {
+                      Navigator.of(sheetContext).pop();
+                      await _showComplexityEditor(
+                          context, scripts.selectedScript);
+                    },
                   ),
-                  onTap: () async {
-                    Navigator.of(sheetContext).pop();
-                    await _showComplexityEditor(
-                        context, scripts.selectedScript);
-                  },
-                ),
                 ListTile(
                   leading: const Icon(Icons.upload_file),
                   title: Text(strings.importScript),
@@ -84,7 +88,7 @@ class SelectGameset extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(strings.customScripts,
-                      style: Theme.of(context).textTheme.titleMedium),
+                      style: Theme.of(managerContext).textTheme.titleMedium),
                 ),
                 if (scripts.customScripts.isEmpty)
                   Padding(
@@ -94,8 +98,8 @@ class SelectGameset extends StatelessWidget {
                 ...scripts.customScripts.map(
                   (script) => _CustomScriptTile(
                     script: script,
-                    onEdit: () => _showComplexityEditor(context, script),
-                    onDelete: () => _deleteScript(context, script),
+                    onEdit: () => _showComplexityEditor(managerContext, script),
+                    onDelete: () => _deleteScript(managerContext, script),
                   ),
                 ),
               ],
@@ -134,14 +138,27 @@ class SelectGameset extends StatelessWidget {
       _showMessage(context, strings.scriptChangeWhileRunning);
       return;
     }
-    final scripts = context.read<ScriptService>();
     final characters = context.read<CharacterService>();
-    final deletesSelectedScript = scripts.selectedScriptId == script.id;
-    if (deletesSelectedScript) characters.reset();
-    final deleted = await gameState.removeCustomScript(
-      script.id,
-      characters.gameCharacters,
-    );
+    final bool deleted;
+    try {
+      deleted = await gameState.removeCustomScript(
+        script.id,
+        characters.gameCharacters,
+        characterService: characters,
+      );
+    } on FirebaseException catch (error) {
+      if (context.mounted) {
+        _showMessage(
+            context,
+            error.code == 'permission-denied'
+                ? strings.scriptDeleteRequiresPublisher
+                : strings.scriptSaveFailed);
+      }
+      return;
+    } on StateError {
+      if (context.mounted) _showMessage(context, strings.scriptSaveFailed);
+      return;
+    }
     if (!context.mounted) return;
     _showMessage(
       context,
@@ -157,63 +174,117 @@ class SelectGameset extends StatelessWidget {
     final service = context.read<ScriptService>();
     var storyteller = service.storytellerComplexityFor(script.id);
     var player = service.playerComplexityFor(script.id);
+    var makePublic = service.isPublished(script.id);
+    var saving = false;
+    String? error;
     await showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) => Theme(
         data: _customScriptTheme(Theme.of(context)),
         child: StatefulBuilder(
-          builder: (context, setState) => AlertDialog(
-            title: Text(strings.editComplexities),
-            content: SizedBox(
-              width: 360,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ScriptComplexityEditorField(
-                    asset: 'assets/ui/script_meta/storyteller_complexity.png',
-                    label: strings.storytellerComplexity,
-                    value: storyteller,
-                    onChanged: (value) => setState(() => storyteller = value),
+          builder: (context, setState) {
+            final hasPublicationControl =
+                service.isLocalCustomScript(script.id) &&
+                    context.select<AccountService?, bool>(
+                        (account) => account?.isAdmin ?? false);
+            return PopScope(
+              canPop: !saving,
+              child: AlertDialog(
+                scrollable: true,
+                title: Text(strings.editComplexities),
+                content: SizedBox(
+                  width: 360,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ScriptComplexityEditorField(
+                        asset:
+                            'assets/ui/script_meta/storyteller_complexity.png',
+                        label: strings.storytellerComplexity,
+                        value: storyteller,
+                        onChanged: (value) {
+                          if (!saving) setState(() => storyteller = value);
+                        },
+                      ),
+                      ScriptComplexityEditorField(
+                        asset: 'assets/ui/script_meta/player_complexity.png',
+                        label: strings.playerComplexity,
+                        value: player,
+                        onChanged: (value) {
+                          if (!saving) setState(() => player = value);
+                        },
+                      ),
+                      if (hasPublicationControl)
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(strings.scriptMakePublic),
+                          value: makePublic,
+                          onChanged: saving
+                              ? null
+                              : (value) => setState(() => makePublic = value),
+                        ),
+                      if (saving) const LinearProgressIndicator(),
+                      if (error != null) Text(error!),
+                    ],
                   ),
-                  ScriptComplexityEditorField(
-                    asset: 'assets/ui/script_meta/player_complexity.png',
-                    label: strings.playerComplexity,
-                    value: player,
-                    onChanged: (value) => setState(() => player = value),
+                ),
+                actions: [
+                  if (service.hasComplexityOverride(script.id))
+                    TextButton(
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              await service.resetComplexities(script.id);
+                              if (dialogContext.mounted) {
+                                Navigator.of(dialogContext).pop();
+                              }
+                            },
+                      child: Text(strings.resetComplexities),
+                    ),
+                  TextButton(
+                    onPressed:
+                        saving ? null : () => Navigator.of(dialogContext).pop(),
+                    child: Text(strings.cancel),
+                  ),
+                  TextButton(
+                    onPressed: saving
+                        ? null
+                        : () async {
+                            final publisherId =
+                                context.read<AccountService?>()?.userId;
+                            setState(() {
+                              saving = true;
+                              error = null;
+                            });
+                            try {
+                              await service.setComplexities(
+                                script.id,
+                                storytellerComplexity: storyteller,
+                                playerComplexity: player,
+                                makePublic:
+                                    hasPublicationControl ? makePublic : null,
+                                publisherId: publisherId,
+                              );
+                            } catch (_) {
+                              if (context.mounted) {
+                                setState(() {
+                                  saving = false;
+                                  error = strings.scriptSaveFailed;
+                                });
+                              }
+                              return;
+                            }
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop();
+                            }
+                          },
+                    child: Text(strings.save),
                   ),
                 ],
               ),
-            ),
-            actions: [
-              if (service.hasComplexityOverride(script.id))
-                TextButton(
-                  onPressed: () async {
-                    await service.resetComplexities(script.id);
-                    if (dialogContext.mounted) {
-                      Navigator.of(dialogContext).pop();
-                    }
-                  },
-                  child: Text(strings.resetComplexities),
-                ),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(strings.cancel),
-              ),
-              TextButton(
-                onPressed: () async {
-                  await service.setComplexities(
-                    script.id,
-                    storytellerComplexity: storyteller,
-                    playerComplexity: player,
-                  );
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop();
-                  }
-                },
-                child: Text(strings.save),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -245,11 +316,14 @@ class SelectGameset extends StatelessWidget {
                         await _selectScript(context, id);
                       },
                 items: [
-                  ...ScriptService.standardScripts.map(
-                    (script) => _scriptItem(script, disabled, scriptWidth),
-                  ),
-                  ...scripts.customScripts.map(
-                    (script) => _scriptItem(script, disabled, scriptWidth),
+                  ...scripts.scripts.map(
+                    (script) => _scriptItem(
+                      script,
+                      disabled,
+                      scriptWidth,
+                      selectable: script.id != scripts.selectedScriptId ||
+                          !scripts.selectedPublicScriptWasRemoved,
+                    ),
                   ),
                   DropdownMenuItem<String>(
                     value: _importAction,
@@ -285,9 +359,8 @@ class SelectGameset extends StatelessWidget {
         if (showManagementAction)
           IconButton(
             tooltip: AppLocalizations.of(context)!.manageScripts,
-            color: disabled
-                ? GrimoireColors.disabled
-                : GrimoireColors.antiqueGold,
+            color:
+                disabled ? GrimoireColors.disabled : GrimoireColors.antiqueGold,
             onPressed: disabled ? null : () => _showManager(context),
             icon: const Icon(Icons.more_vert),
           ),
@@ -298,10 +371,12 @@ class SelectGameset extends StatelessWidget {
   DropdownMenuItem<String> _scriptItem(
     BotcScript script,
     bool disabled,
-    double width,
-  ) {
+    double width, {
+    required bool selectable,
+  }) {
     return DropdownMenuItem<String>(
       value: script.id,
+      enabled: selectable,
       child: SizedBox(
         width: width,
         child: Text(
@@ -309,9 +384,7 @@ class SelectGameset extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: disabled
-                ? GrimoireColors.disabled
-                : GrimoireColors.ivory,
+            color: disabled ? GrimoireColors.disabled : GrimoireColors.ivory,
             fontWeight: FontWeight.w600,
           ),
         ),

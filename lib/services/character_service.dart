@@ -20,6 +20,7 @@ class CharacterService extends ChangeNotifier {
   String? _loadingAllCharactersLocaleCode;
   Future<void>? _allCharactersLoadFuture;
   Future<void> _pendingGameWrites = Future<void>.value();
+  late final Future<void> ready;
   final String _storageKey = 'character_list';
   final String _storageKeyBackup = 'character_list_backup';
   final String _storageKeyPositions = 'character_positions_2';
@@ -34,7 +35,7 @@ class CharacterService extends ChangeNotifier {
 
   CharacterService({ChronicleService? chronicleService})
       : _chronicleService = chronicleService {
-    init();
+    ready = init();
   }
 
   Future<void> init() async {

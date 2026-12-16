@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:blood_on_the_clocktower/models/botc_script.dart';
@@ -6,6 +7,7 @@ import 'package:blood_on_the_clocktower/models/enums/gameset.dart';
 import 'package:blood_on_the_clocktower/models/game_record.dart';
 import 'package:blood_on_the_clocktower/models/script_import.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
+import 'package:blood_on_the_clocktower/services/public_script_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +21,7 @@ class ScriptService extends ChangeNotifier {
   static const _complexityOverridesStorageKey = 'script_complexity_overrides';
   static const _selectedScriptStorageKey = 'selected_script_id';
   static const _legacyGamesetStorageKey = 'gameset';
+  static const _publicationStorageKey = 'public_script_publications';
 
   static final List<BotcScript> standardScripts = [
     BotcScript(
@@ -137,19 +140,76 @@ class ScriptService extends ChangeNotifier {
 
   final List<BotcScript> _customScripts = [];
   final Map<String, _ScriptComplexities> _standardComplexityOverrides = {};
+  final PublicScriptRepository? _publicRepository;
+  final Set<String> _publicationIds = {};
+  final Set<String> _scriptsBeingChanged = {};
+  StreamSubscription<PublicScriptCatalog>? _publicSubscription;
+  Map<String, BotcScript> _publicScripts = {};
+  bool _hasServerCatalog = false;
+  bool _disposed = false;
   String _selectedScriptId = troubleBrewingId;
+  BotcScript? _selectedPublicScript;
   late final Future<void> ready;
 
-  ScriptService() {
+  ScriptService({PublicScriptRepository? publicRepository})
+      : _publicRepository = publicRepository {
     ready = _load();
+    unawaited(ready.then((_) {
+      if (_disposed) return;
+      _publicSubscription = _publicRepository?.watch().listen(
+        (catalog) {
+          if (catalog.isFromCache && _hasServerCatalog) return;
+          _publicScripts = {
+            for (final script in catalog.scripts) script.id: script
+          };
+          _hasServerCatalog |= !catalog.isFromCache;
+          notifyListeners();
+        },
+        onError: (Object error) => debugPrint('Public script catalog: $error'),
+      );
+    }));
   }
 
   List<BotcScript> get customScripts => List.unmodifiable(_customScripts);
-  List<BotcScript> get scripts =>
-      List.unmodifiable([...standardScripts, ..._customScripts]);
+  List<BotcScript> get scripts {
+    final localPublicIds = _customScripts
+        .map((script) => PublicScriptRepository.publicIdFor(script.id))
+        .toSet();
+    return List.unmodifiable([
+      ...standardScripts,
+      ..._customScripts,
+      ..._publicScripts.values.where((script) =>
+          script.id == _selectedScriptId ||
+          !localPublicIds.contains(script.id)),
+      if (_selectedPublicScript != null &&
+          !_publicScripts.containsKey(_selectedScriptId))
+        _selectedPublicScript!,
+    ]);
+  }
+
   String get selectedScriptId => _selectedScriptId;
   BotcScript get selectedScript =>
+      _selectedPublicScript ??
       scripts.firstWhere((script) => script.id == _selectedScriptId);
+
+  bool get selectedPublicScriptWasRemoved =>
+      _hasServerCatalog &&
+      _selectedPublicScript != null &&
+      !_publicScripts.containsKey(_selectedScriptId);
+
+  bool canEditScript(String id) =>
+      !id.startsWith(PublicScriptRepository.idPrefix);
+
+  bool isLocalCustomScript(String id) =>
+      _customScripts.any((script) => script.id == id);
+
+  bool isPublished(String localId) =>
+      _publicScripts.containsKey(PublicScriptRepository.publicIdFor(localId)) ||
+      (!_hasServerCatalog && _publicationIds.contains(localId));
+
+  bool canSelectScript(String id) =>
+      !(id == _selectedScriptId && selectedPublicScriptWasRemoved) &&
+      scripts.any((script) => script.id == id);
 
   /// Immutable script data used by a game record. Experimental scripts are
   /// resolved from the supplied catalog because their stored role list is
@@ -165,29 +225,37 @@ class ScriptService extends ChangeNotifier {
     return GameRecordScript(
       scriptId: script.id,
       name: script.name,
-      isCustom: _customScripts.any((custom) => custom.id == script.id),
+      isCustom: !standardScripts.any((standard) => standard.id == script.id),
       roleIds: roleIds,
       contentHash: GameRecordScript.contentHashForRoleIds(roleIds),
     );
   }
 
   double? storytellerComplexityFor(String scriptId) {
-    final custom = _customScripts.cast<BotcScript?>().firstWhere(
-          (script) => script?.id == scriptId,
-          orElse: () => null,
-        );
+    final custom = _publicScripts[scriptId] ??
+        _customScripts.cast<BotcScript?>().firstWhere(
+              (script) => script?.id == scriptId,
+              orElse: () => null,
+            );
     if (custom != null) return custom.storytellerComplexity;
+    if (_selectedPublicScript?.id == scriptId) {
+      return _selectedPublicScript?.storytellerComplexity;
+    }
     return _standardComplexityOverrides.containsKey(scriptId)
         ? _standardComplexityOverrides[scriptId]!.storyteller
         : _standardComplexities[scriptId]?.storyteller;
   }
 
   double? playerComplexityFor(String scriptId) {
-    final custom = _customScripts.cast<BotcScript?>().firstWhere(
-          (script) => script?.id == scriptId,
-          orElse: () => null,
-        );
+    final custom = _publicScripts[scriptId] ??
+        _customScripts.cast<BotcScript?>().firstWhere(
+              (script) => script?.id == scriptId,
+              orElse: () => null,
+            );
     if (custom != null) return custom.playerComplexity;
+    if (_selectedPublicScript?.id == scriptId) {
+      return _selectedPublicScript?.playerComplexity;
+    }
     return _standardComplexityOverrides.containsKey(scriptId)
         ? _standardComplexityOverrides[scriptId]!.player
         : _standardComplexities[scriptId]?.player;
@@ -200,6 +268,8 @@ class ScriptService extends ChangeNotifier {
     String scriptId, {
     required double? storytellerComplexity,
     required double? playerComplexity,
+    bool? makePublic,
+    String? publisherId,
   }) async {
     await ready;
     BotcScript.validateComplexity(
@@ -211,12 +281,27 @@ class ScriptService extends ChangeNotifier {
       (script) => script.id == scriptId,
     );
     if (customIndex != -1) {
-      _customScripts[customIndex] =
-          _customScripts[customIndex].withComplexities(
+      final updated = _customScripts[customIndex].withComplexities(
         storytellerComplexity: storytellerComplexity,
         playerComplexity: playerComplexity,
       );
-      await _saveScripts();
+      await _changeCustomScript(scriptId, () async {
+        if (makePublic == true) {
+          if (publisherId == null || _publicRepository == null) {
+            throw StateError('Publishing requires an administrator.');
+          }
+          _publicationIds.add(scriptId);
+          await _savePublications();
+          await _publicRepository.publish(updated, publisherId);
+        } else if (makePublic == false &&
+            (_publicationIds.contains(scriptId) || isPublished(scriptId))) {
+          await _withdrawPublication(scriptId);
+        }
+        final index =
+            _customScripts.indexWhere((script) => script.id == scriptId);
+        _customScripts[index] = updated;
+        await _saveScripts();
+      });
     } else if (standardScripts.any((script) => script.id == scriptId)) {
       _standardComplexityOverrides[scriptId] = _ScriptComplexities(
         storyteller: storytellerComplexity,
@@ -260,9 +345,14 @@ class ScriptService extends ChangeNotifier {
       }
     }
     _loadComplexityOverrides(prefs.getString(_complexityOverridesStorageKey));
+    _publicationIds.addAll(prefs.getStringList(_publicationStorageKey) ?? []);
 
     final storedSelection = prefs.getString(_selectedScriptStorageKey);
-    if (storedSelection != null &&
+    final publicSelection = _readPublicSelection(storedSelection);
+    if (publicSelection != null) {
+      _selectedPublicScript = publicSelection;
+      _selectedScriptId = publicSelection.id;
+    } else if (storedSelection != null &&
         scripts.any((script) => script.id == storedSelection)) {
       _selectedScriptId = storedSelection;
     } else {
@@ -270,19 +360,21 @@ class ScriptService extends ChangeNotifier {
         prefs.getString(_legacyGamesetStorageKey),
       );
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> upsertScript(BotcScript script) async {
     await ready;
     _validateCustomScript(script);
-    final index = _customScripts.indexWhere((item) => item.id == script.id);
-    if (index == -1) {
-      _customScripts.add(script);
-    } else {
-      _customScripts[index] = script;
-    }
-    await _saveScripts();
+    await _changeCustomScript(script.id, () async {
+      final index = _customScripts.indexWhere((item) => item.id == script.id);
+      if (index == -1) {
+        _customScripts.add(script);
+      } else {
+        _customScripts[index] = script;
+      }
+      await _saveScripts();
+    });
     notifyListeners();
   }
 
@@ -292,14 +384,18 @@ class ScriptService extends ChangeNotifier {
   }) async {
     await ready;
     if (gameIsRunning) return false;
-    final index = _customScripts.indexWhere((script) => script.id == id);
-    if (index == -1) return false;
-    _customScripts.removeAt(index);
-    if (_selectedScriptId == id) {
-      _selectedScriptId = troubleBrewingId;
-      await _saveSelection();
-    }
-    await _saveScripts();
+    if (!isLocalCustomScript(id)) return false;
+    await _changeCustomScript(id, () async {
+      if (_publicationIds.contains(id) || isPublished(id)) {
+        await _withdrawPublication(id);
+      }
+      _customScripts.removeWhere((script) => script.id == id);
+      if (_selectedScriptId == id) {
+        _selectedScriptId = troubleBrewingId;
+        await _saveSelection();
+      }
+      await _saveScripts();
+    });
     notifyListeners();
     return true;
   }
@@ -310,11 +406,12 @@ class ScriptService extends ChangeNotifier {
   }) async {
     await ready;
     if (gameIsRunning) return false;
-    if (!scripts.any((script) => script.id == id)) {
+    if (!canSelectScript(id)) {
       throw ArgumentError.value(id, 'id', 'Unknown BOTC script');
     }
     if (_selectedScriptId == id) return true;
     _selectedScriptId = id;
+    _selectedPublicScript = _publicScripts[id];
     await _saveSelection();
     notifyListeners();
     return true;
@@ -713,11 +810,67 @@ class ScriptService extends ChangeNotifier {
 
   Future<void> _saveSelection() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_selectedScriptStorageKey, _selectedScriptId);
+    final selection = _selectedPublicScript;
+    await prefs.setString(
+      _selectedScriptStorageKey,
+      selection == null ? _selectedScriptId : jsonEncode(selection.toJson()),
+    );
+  }
+
+  BotcScript? _readPublicSelection(String? stored) {
+    if (stored == null || !stored.startsWith('{')) return null;
+    try {
+      final script =
+          BotcScript.fromJson(jsonDecode(stored) as Map<String, dynamic>);
+      if (script.id.startsWith(PublicScriptRepository.idPrefix)) return script;
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> _changeCustomScript(
+      String id, Future<void> Function() change) async {
+    if (!_scriptsBeingChanged.add(id)) {
+      throw StateError('A change to this script is already in progress.');
+    }
+    try {
+      await change();
+    } finally {
+      _scriptsBeingChanged.remove(id);
+    }
+  }
+
+  Future<void> _savePublications() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setStringList(
+        _publicationStorageKey, _publicationIds.toList())) {
+      throw StateError('Script publication could not be saved.');
+    }
+  }
+
+  Future<void> _withdrawPublication(String localId) async {
+    final repository = _publicRepository;
+    if (repository == null) throw StateError('Public scripts are unavailable.');
+    await repository.unpublish(localId);
+    _publicationIds.remove(localId);
+    await _savePublications();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_publicSubscription?.cancel());
+    super.dispose();
   }
 
   void _validateCustomScript(BotcScript script) {
-    if (standardScripts.any((standard) => standard.id == script.id)) {
+    if (!canEditScript(script.id) ||
+        standardScripts.any((standard) => standard.id == script.id)) {
       throw ArgumentError.value(script.id, 'id', 'Reserved standard script ID');
     }
     if (script.id.trim().isEmpty || script.name.trim().isEmpty) {

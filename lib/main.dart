@@ -1,16 +1,20 @@
 import 'dart:async';
 
 import 'package:blood_on_the_clocktower/firebase_options.dart';
+import 'package:blood_on_the_clocktower/services/account_service.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
 import 'package:blood_on_the_clocktower/services/chronicle_service.dart';
 import 'package:blood_on_the_clocktower/services/firestore_game_repository.dart';
 import 'package:blood_on_the_clocktower/services/game_state_service.dart';
 import 'package:blood_on_the_clocktower/services/game_record_upload_queue.dart';
 import 'package:blood_on_the_clocktower/services/night_order_service.dart';
+import 'package:blood_on_the_clocktower/services/public_script_repository.dart';
 import 'package:blood_on_the_clocktower/services/role_notes_service.dart';
 import 'package:blood_on_the_clocktower/services/script_service.dart';
 import 'package:blood_on_the_clocktower/services/settings_service.dart';
 import 'package:blood_on_the_clocktower/theme/grimoire_theme.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -34,7 +38,10 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  final scriptService = ScriptService();
+  final firestore = FirebaseFirestore.instance;
+  final scriptService = ScriptService(
+    publicRepository: PublicScriptRepository(firestore),
+  );
   final nightOrderService = NightOrderService();
   final chronicleService = ChronicleService();
   final gameRecordUploadQueue = GameRecordUploadQueue();
@@ -53,19 +60,24 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => LanguageService()),
+        ChangeNotifierProvider(
+          create: (_) => AccountService(FirebaseAuth.instance, firestore),
+          lazy: false,
+        ),
         ChangeNotifierProvider.value(value: chronicleService),
         ChangeNotifierProvider(
           create: (context) => CharacterService(
             chronicleService: chronicleService,
           ),
         ),
-        ChangeNotifierProvider.value(value: scriptService),
+        ChangeNotifierProvider(create: (_) => scriptService),
         ChangeNotifierProvider.value(value: nightOrderService),
         ChangeNotifierProvider.value(value: gameRecordUploadQueue),
         Provider.value(value: firestoreGameRepository),
         ChangeNotifierProvider(
           create: (context) => GameStateService(
-            scriptService: scriptService,
+            scriptService: context.read<ScriptService>(),
+            characterService: context.read<CharacterService>(),
             nightOrderService: nightOrderService,
             chronicleService: chronicleService,
             gameRecordUploadQueue: gameRecordUploadQueue,
