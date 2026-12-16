@@ -64,6 +64,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Match the Flutter SDK used by the Android integration tests.
+          flutter-version: '3.47.7'
           cache: true
 
       - name: Restore release signing key
