@@ -21,6 +21,251 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get account => 'Konto';
+
+  @override
+  String get accountSignIn => 'Anmelden';
+
+  @override
+  String get accountRegister => 'Konto erstellen';
+
+  @override
+  String get accountSignOut => 'Abmelden';
+
+  @override
+  String get accountSignedIn => 'Angemeldet';
+
+  @override
+  String get accountEmail => 'E-Mail-Adresse';
+
+  @override
+  String get accountPassword => 'Passwort';
+
+  @override
+  String get accountPasswordRequired => 'Gib dein Passwort ein.';
+
+  @override
+  String get accountWeakPassword =>
+      'Das Passwort braucht mindestens 6 Zeichen.';
+
+  @override
+  String get accountInvalidEmail => 'Gib eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get accountEmailInUse =>
+      'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
+
+  @override
+  String get accountInvalidCredentials =>
+      'Prüfe deine E-Mail-Adresse und dein Passwort.';
+
+  @override
+  String get accountNetworkError =>
+      'Keine Verbindung möglich. Versuche es erneut.';
+
+  @override
+  String get accountActionFailed =>
+      'Die Kontoaktion ist fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String get accountProfileFailed =>
+      'Das Kontoprofil konnte nicht geladen oder erstellt werden.';
+
+  @override
+  String get accountRetry => 'Erneut versuchen';
+
+  @override
+  String get accountAdmin => 'Administrator';
+
+  @override
+  String get scriptMakePublic => 'Für alle verfügbar machen';
+
+  @override
+  String get scriptSaveFailed =>
+      'Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get scriptDeleteRequiresPublisher =>
+      'Melde dich zum Löschen mit dem Admin-Konto an, das dieses Skript freigegeben hat.';
+
+  @override
+  String get statistics => 'Statistik';
+
+  @override
+  String get statsOverview => 'Übersicht';
+
+  @override
+  String get statsRoles => 'Charaktere';
+
+  @override
+  String get statsScripts => 'Skripte';
+
+  @override
+  String get statsHistory => 'Spielverlauf';
+
+  @override
+  String get statsGlobal => 'Globale Statistik';
+
+  @override
+  String get statsGames => 'Spiele';
+
+  @override
+  String get statsAvgDuration => 'Ø Spieldauer';
+
+  @override
+  String get statsAvgPlayers => 'Ø Spieler';
+
+  @override
+  String get statsVictories => 'Siege nach Team';
+
+  @override
+  String get statsGoodWins => 'Siege Gut';
+
+  @override
+  String get statsEvilWins => 'Siege Böse';
+
+  @override
+  String get statsAvgDays => 'Ø Tage pro Spiel';
+
+  @override
+  String get statsAvgNights => 'Ø Nächte pro Spiel';
+
+  @override
+  String get statsDayDuration => 'Ø Dauer eines Tages';
+
+  @override
+  String get statsNightDuration => 'Ø Dauer einer Nacht';
+
+  @override
+  String get statsDeaths => 'Erfasste Todesfälle';
+
+  @override
+  String get statsRevivals => 'Erfasste Wiederbelebungen';
+
+  @override
+  String get statsCompareRoles => 'Charakter-Rangliste';
+
+  @override
+  String get statsCompareScripts => 'Skriptvergleich';
+
+  @override
+  String get statsAppearances => 'Einsätze';
+
+  @override
+  String get statsWinRate => 'Gewinnquote';
+
+  @override
+  String get statsWins => 'Siege';
+
+  @override
+  String get statsLosses => 'Niederlagen';
+
+  @override
+  String get statsRoleChanges => 'Rollenwechsel';
+
+  @override
+  String get statsSortWinRate => 'Gewinnquote';
+
+  @override
+  String get statsSortAppearances => 'Einsätze';
+
+  @override
+  String get statsSortWins => 'Siege';
+
+  @override
+  String get statsSortName => 'Name';
+
+  @override
+  String get statsSortBy => 'Sortieren nach';
+
+  @override
+  String get statsFindRole => 'Charakter suchen';
+
+  @override
+  String get statsNoResults => 'Keine passenden Charaktere gefunden.';
+
+  @override
+  String get statsEmpty =>
+      'Noch keine Statistikdaten vorhanden. Die Auswertung läuft nach dem ersten Upload automatisch.';
+
+  @override
+  String get statsEmptyRoles => 'Noch keine Charakterstatistiken vorhanden.';
+
+  @override
+  String get statsEmptyScripts => 'Noch keine Skriptstatistiken vorhanden.';
+
+  @override
+  String get statsError =>
+      'Statistiken konnten nicht geladen werden. Bitte Verbindung prüfen.';
+
+  @override
+  String get statsRetry => 'Erneut versuchen';
+
+  @override
+  String get statsRefresh => 'Aktualisieren';
+
+  @override
+  String get statsDemoNotice =>
+      'Enthält simulierte Testspiele. Die Ergebnisse sind noch nicht repräsentativ.';
+
+  @override
+  String get statsDemoGames => 'Testspiele';
+
+  @override
+  String get statsAbout =>
+      'Alle Werte stammen aus anonymisierten, abgeschlossenen Partien. Sie werden ungefähr alle 15 Minuten aktualisiert.';
+
+  @override
+  String get statsMinutes => 'Min.';
+
+  @override
+  String get statsAverage => 'Durchschnitt';
+
+  @override
+  String get statsDetails => 'Details';
+
+  @override
+  String get statsCustom => 'Eigenes Skript';
+
+  @override
+  String get statsStandard => 'Standardskript';
+
+  @override
+  String get statsTop50 =>
+      'Es werden höchstens 50 Skripte nach Spielanzahl geladen.';
+
+  @override
+  String get statsRoleNote =>
+      'Rollen werden nach tatsächlicher Startrolle gezählt; für Siege zählt das Team am Spielende.';
+
+  @override
+  String get statsSmallSample =>
+      'Wenig Daten – Gewinnquoten sind noch nicht aussagekräftig.';
+
+  @override
+  String get statsChronicleNote =>
+      'Todesfälle und Wiederbelebungen zählen nur Ereignisse, die in der Spielchronik erfasst wurden.';
+
+  @override
+  String get statsNoDateFilter => 'Gesamter Zeitraum';
+
+  @override
+  String get statsAppearanceDemo => 'Davon Testeinsätze';
+
+  @override
+  String get statsScriptRoleCount => 'Rollen im Skript';
+
+  @override
+  String get statsPlayedIn => 'Gespielt in';
+
+  @override
+  String get statsDetailsTitle => 'Statistikdetails';
+
+  @override
+  String get statisticsPlaceholder =>
+      'Hier werden künftig die Spielstatistiken angezeigt.';
+
+  @override
   String get email => 'E-Mail';
 
   @override
@@ -176,6 +421,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get layoutSettings => 'Layout-Einstellungen';
+
+  @override
+  String get resetLayoutDefaults => 'Auf Standardwerte zurücksetzen';
 
   @override
   String get rules => 'Regeln';
@@ -416,6 +664,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scriptPreview => 'Skriptvorschau';
+
+  @override
+  String get scriptName => 'Skriptname';
+
+  @override
+  String get enterScriptNameBeforeSaving =>
+      'Gib vor dem Speichern einen Skriptnamen ein.';
 
   @override
   String scriptAuthor(Object author) {

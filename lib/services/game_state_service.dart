@@ -28,6 +28,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 class GameStateService extends ChangeNotifier {
   static const _quickFlowInterpreter = QuickFlowInterpreter();
   final ScriptService _scriptService;
+  final CharacterService? _characterService;
+  bool _isLoaded = false;
+  bool _startingGame = false;
+  bool _handlingRemovedScript = false;
+  bool _disposed = false;
   final NightOrderService _nightOrderService;
   final ChronicleService? _chronicleService;
   final GameRecordUploadQueue _gameRecordUploadQueue;
@@ -95,11 +100,13 @@ class GameStateService extends ChangeNotifier {
 
   GameStateService({
     ScriptService? scriptService,
+    CharacterService? characterService,
     NightOrderService? nightOrderService,
     ChronicleService? chronicleService,
     GameRecordUploadQueue? gameRecordUploadQueue,
     DateTime Function()? now,
   })  : _scriptService = scriptService ?? ScriptService(),
+        _characterService = characterService,
         _nightOrderService = nightOrderService ?? NightOrderService(),
         _chronicleService = chronicleService,
         _gameRecordUploadQueue =
@@ -109,7 +116,45 @@ class GameStateService extends ChangeNotifier {
     ready = init();
   }
 
-  void _onScriptSelectionChanged() => notifyListeners();
+  void _onScriptSelectionChanged() {
+    notifyListeners();
+    if (_isLoaded) unawaited(_handleRemovedPublicScript());
+  }
+
+  bool get _canDiscardRemovedScript =>
+      !_disposed &&
+      !_startingGame &&
+      _endGameOperation == null &&
+      !gameIsRunning() &&
+      _scriptService.selectedPublicScriptWasRemoved;
+
+  Future<void> _handleRemovedPublicScript() async {
+    if (!_canDiscardRemovedScript || _handlingRemovedScript) return;
+    _handlingRemovedScript = true;
+    try {
+      await _characterService?.ready;
+      if (!_canDiscardRemovedScript) return;
+      await Future.wait([
+        _scriptService.selectScript(
+          ScriptService.troubleBrewingId,
+          gameIsRunning: false,
+        ),
+        _resetScriptSetup(_characterService),
+      ]);
+    } finally {
+      _handlingRemovedScript = false;
+    }
+  }
+
+  Future<void> _resetScriptSetup(CharacterService? characters) async {
+    characters?.reset();
+    await Future.wait([
+      clearDemonBluffs(),
+      setChracterSelectionDone(false),
+      setShowCharactersToPlayers(false),
+      reset(const []),
+    ]);
+  }
 
   Future<void> init() async {
     await _scriptService.ready;
@@ -142,6 +187,8 @@ class GameStateService extends ChangeNotifier {
     _loadChracterSelectionDone(prefs);
     _loadDemonBluffRoleIds(prefs);
     _loadQuickFlowState(prefs);
+    _isLoaded = true;
+    await _handleRemovedPublicScript();
     notifyListeners();
   }
 
@@ -1116,8 +1163,9 @@ class GameStateService extends ChangeNotifier {
   /// the game-only state is reset by the caller's current character list.
   Future<bool> removeCustomScript(
     String scriptId,
-    List<Character> gameCharacters,
-  ) async {
+    List<Character> gameCharacters, {
+    CharacterService? characterService,
+  }) async {
     if (gameIsRunning()) return false;
     final wasSelected = _scriptService.selectedScriptId == scriptId;
     final removed = await _scriptService.removeScript(
@@ -1126,7 +1174,12 @@ class GameStateService extends ChangeNotifier {
     );
     if (!removed) return false;
     if (wasSelected) {
-      await reset(gameCharacters);
+      final characters = characterService ?? _characterService;
+      if (characters == null) {
+        await reset(gameCharacters);
+      } else {
+        await _resetScriptSetup(characters);
+      }
     }
     notifyListeners();
     return true;
@@ -1256,6 +1309,7 @@ class GameStateService extends ChangeNotifier {
       );
     } finally {
       _endGameOperation = null;
+      await _handleRemovedPublicScript();
     }
   }
 
@@ -1352,6 +1406,25 @@ class GameStateService extends ChangeNotifier {
     List<Character> gameCharacters, {
     List<Character>? completeSetupCharacters,
     List<Character>? scriptCatalog,
+  }) async {
+    if (_startingGame) return;
+    _startingGame = true;
+    try {
+      await _startNewGame(
+        gameCharacters,
+        completeSetupCharacters: completeSetupCharacters,
+        scriptCatalog: scriptCatalog,
+      );
+    } finally {
+      _startingGame = false;
+      await _handleRemovedPublicScript();
+    }
+  }
+
+  Future<void> _startNewGame(
+    List<Character> gameCharacters, {
+    required List<Character>? completeSetupCharacters,
+    required List<Character>? scriptCatalog,
   }) async {
     await _nightOrderService.ready;
     await _scriptService.ready;
@@ -2918,6 +2991,7 @@ class GameStateService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _scriptService.removeListener(_onScriptSelectionChanged);
     super.dispose();
   }

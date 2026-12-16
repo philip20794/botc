@@ -2,6 +2,30 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, update, delete: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().toSet() == ['isAdmin', 'createdAt'].toSet()
+        && request.resource.data.isAdmin == false
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /publicScripts/{scriptId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && validPublicScript(scriptId, request.resource.data);
+      allow update: if isAdmin()
+        && resource.data.ownerId == request.auth.uid
+        && validPublicScript(scriptId, request.resource.data);
+      allow delete: if isAdmin() && resource.data.ownerId == request.auth.uid;
+    }
+
     match /games/{gameId} {
       // Public game statistics are deliberately readable without an account.
       allow read: if true;
@@ -21,6 +45,25 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+  }
+
+  function validPublicScript(scriptId, data) {
+    return scriptId.matches('[a-f0-9]{64}')
+      && data.keys().hasAll(['ownerId', 'name', 'roleIds'])
+      && data.keys().hasOnly([
+        'ownerId', 'name', 'roleIds', 'author', 'storytellerComplexity', 'playerComplexity'
+      ])
+      && data.ownerId == request.auth.uid
+      && data.name is string && data.name.size() > 0 && data.name.size() <= 128
+      && data.roleIds is list && data.roleIds.size() >= 1 && data.roleIds.size() <= 512
+      && data.roleIds.toSet().size() == data.roleIds.size()
+      && (!('author' in data) || (data.author is string && data.author.size() <= 256))
+      && validPublicComplexity(data.get('storytellerComplexity', null))
+      && validPublicComplexity(data.get('playerComplexity', null));
+  }
+
+  function validPublicComplexity(value) {
+    return value in [null, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   }
 
   function validGameRecord(gameId, data) {

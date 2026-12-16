@@ -1,6 +1,7 @@
 import 'package:blood_on_the_clocktower/components/select_language.dart';
 import 'package:blood_on_the_clocktower/components/app_background.dart';
 import 'package:blood_on_the_clocktower/components/grimoire_ui.dart';
+import 'package:blood_on_the_clocktower/screens/account_screen.dart';
 import 'package:blood_on_the_clocktower/screens/role_notes_screen.dart';
 import 'package:blood_on_the_clocktower/screens/rules_selection_screen.dart';
 import 'package:blood_on_the_clocktower/screens/settings_character_circle.dart';
@@ -59,6 +60,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 trailing: const SelectLanguage(),
               ),
             ),
+            _buildCard(localizedStrings.account, Icons.account_circle_outlined,
+                const AccountScreen(), null, false),
             _buildCard(localizedStrings.layoutSettings, Icons.video_settings,
                 SettingsCharacterCircle(), null, false),
             _buildCard(localizedStrings.roleNotes, Icons.manage_search,

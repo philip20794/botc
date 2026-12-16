@@ -21,6 +21,247 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountRegister => 'Create account';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignedIn => 'Signed in';
+
+  @override
+  String get accountEmail => 'Email address';
+
+  @override
+  String get accountPassword => 'Password';
+
+  @override
+  String get accountPasswordRequired => 'Enter your password.';
+
+  @override
+  String get accountWeakPassword =>
+      'Use a password with at least 6 characters.';
+
+  @override
+  String get accountInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get accountEmailInUse =>
+      'An account already exists for this email address.';
+
+  @override
+  String get accountInvalidCredentials =>
+      'Check your email address and password.';
+
+  @override
+  String get accountNetworkError => 'Couldn\'t connect. Try again.';
+
+  @override
+  String get accountActionFailed => 'The account action failed. Try again.';
+
+  @override
+  String get accountProfileFailed =>
+      'The account profile couldn\'t be loaded or created.';
+
+  @override
+  String get accountRetry => 'Try again';
+
+  @override
+  String get accountAdmin => 'Administrator';
+
+  @override
+  String get scriptMakePublic => 'Make available to everyone';
+
+  @override
+  String get scriptSaveFailed =>
+      'The change couldn\'t be saved. Check your connection and try again.';
+
+  @override
+  String get scriptDeleteRequiresPublisher =>
+      'To delete this script, sign in with the admin account that published it.';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get statsOverview => 'Overview';
+
+  @override
+  String get statsRoles => 'Characters';
+
+  @override
+  String get statsScripts => 'Scripts';
+
+  @override
+  String get statsHistory => 'Game flow';
+
+  @override
+  String get statsGlobal => 'Global statistics';
+
+  @override
+  String get statsGames => 'Games';
+
+  @override
+  String get statsAvgDuration => 'Avg. duration';
+
+  @override
+  String get statsAvgPlayers => 'Avg. players';
+
+  @override
+  String get statsVictories => 'Wins by team';
+
+  @override
+  String get statsGoodWins => 'Good wins';
+
+  @override
+  String get statsEvilWins => 'Evil wins';
+
+  @override
+  String get statsAvgDays => 'Avg. days per game';
+
+  @override
+  String get statsAvgNights => 'Avg. nights per game';
+
+  @override
+  String get statsDayDuration => 'Avg. day duration';
+
+  @override
+  String get statsNightDuration => 'Avg. night duration';
+
+  @override
+  String get statsDeaths => 'Recorded deaths';
+
+  @override
+  String get statsRevivals => 'Recorded revivals';
+
+  @override
+  String get statsCompareRoles => 'Character rankings';
+
+  @override
+  String get statsCompareScripts => 'Script comparison';
+
+  @override
+  String get statsAppearances => 'Appearances';
+
+  @override
+  String get statsWinRate => 'Win rate';
+
+  @override
+  String get statsWins => 'Wins';
+
+  @override
+  String get statsLosses => 'Losses';
+
+  @override
+  String get statsRoleChanges => 'Role changes';
+
+  @override
+  String get statsSortWinRate => 'Win rate';
+
+  @override
+  String get statsSortAppearances => 'Appearances';
+
+  @override
+  String get statsSortWins => 'Wins';
+
+  @override
+  String get statsSortName => 'Name';
+
+  @override
+  String get statsSortBy => 'Sort by';
+
+  @override
+  String get statsFindRole => 'Find character';
+
+  @override
+  String get statsNoResults => 'No matching characters found.';
+
+  @override
+  String get statsEmpty =>
+      'No statistics available yet. Aggregation runs automatically after the first upload.';
+
+  @override
+  String get statsEmptyRoles => 'No character statistics yet.';
+
+  @override
+  String get statsEmptyScripts => 'No script statistics yet.';
+
+  @override
+  String get statsError => 'Could not load statistics. Check your connection.';
+
+  @override
+  String get statsRetry => 'Retry';
+
+  @override
+  String get statsRefresh => 'Refresh';
+
+  @override
+  String get statsDemoNotice =>
+      'Contains simulated demo games. Results are not representative yet.';
+
+  @override
+  String get statsDemoGames => 'Demo games';
+
+  @override
+  String get statsAbout =>
+      'Statistics are based on anonymous completed games and are updated about every 15 minutes.';
+
+  @override
+  String get statsMinutes => 'min';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String get statsDetails => 'Details';
+
+  @override
+  String get statsCustom => 'Custom script';
+
+  @override
+  String get statsStandard => 'Standard script';
+
+  @override
+  String get statsTop50 =>
+      'Up to 50 scripts are loaded, ordered by game count.';
+
+  @override
+  String get statsRoleNote =>
+      'Characters are counted by their actual starting role; wins use the final team.';
+
+  @override
+  String get statsSmallSample =>
+      'Small sample – win rates are not yet reliable.';
+
+  @override
+  String get statsChronicleNote =>
+      'Deaths and revivals count only events recorded in the game chronicle.';
+
+  @override
+  String get statsNoDateFilter => 'All-time';
+
+  @override
+  String get statsAppearanceDemo => 'Of which demo appearances';
+
+  @override
+  String get statsScriptRoleCount => 'Roles in script';
+
+  @override
+  String get statsPlayedIn => 'Played in';
+
+  @override
+  String get statsDetailsTitle => 'Statistics details';
+
+  @override
+  String get statisticsPlaceholder => 'Game statistics will appear here.';
+
+  @override
   String get email => 'E-Mail';
 
   @override
@@ -176,6 +417,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layoutSettings => 'Layout settings';
+
+  @override
+  String get resetLayoutDefaults => 'Reset to defaults';
 
   @override
   String get rules => 'Rules';
@@ -415,6 +659,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scriptPreview => 'Script preview';
+
+  @override
+  String get scriptName => 'Script name';
+
+  @override
+  String get enterScriptNameBeforeSaving =>
+      'Enter a script name before saving.';
 
   @override
   String scriptAuthor(Object author) {
