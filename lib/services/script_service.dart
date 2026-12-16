@@ -286,16 +286,8 @@ class ScriptService extends ChangeNotifier {
         playerComplexity: playerComplexity,
       );
       await _changeCustomScript(scriptId, () async {
-        if (makePublic == true) {
-          if (publisherId == null || _publicRepository == null) {
-            throw StateError('Publishing requires an administrator.');
-          }
-          _publicationIds.add(scriptId);
-          await _savePublications();
-          await _publicRepository.publish(updated, publisherId);
-        } else if (makePublic == false &&
-            (_publicationIds.contains(scriptId) || isPublished(scriptId))) {
-          await _withdrawPublication(scriptId);
+        if (makePublic != null) {
+          await _updatePublication(updated, makePublic, publisherId);
         }
         final index =
             _customScripts.indexWhere((script) => script.id == scriptId);
@@ -319,6 +311,20 @@ class ScriptService extends ChangeNotifier {
     if (!_standardComplexityOverrides.containsKey(scriptId)) return;
     _standardComplexityOverrides.remove(scriptId);
     await _saveComplexityOverrides();
+    notifyListeners();
+  }
+
+  Future<void> setPublication(
+    String scriptId, {
+    required bool makePublic,
+    String? publisherId,
+  }) async {
+    await ready;
+    await _changeCustomScript(scriptId, () async {
+      final script =
+          _customScripts.firstWhere((script) => script.id == scriptId);
+      await _updatePublication(script, makePublic, publisherId);
+    });
     notifyListeners();
   }
 
@@ -859,6 +865,23 @@ class ScriptService extends ChangeNotifier {
     await repository.unpublish(localId);
     _publicationIds.remove(localId);
     await _savePublications();
+  }
+
+  Future<void> _updatePublication(
+    BotcScript script,
+    bool makePublic,
+    String? publisherId,
+  ) async {
+    if (makePublic) {
+      if (publisherId == null || _publicRepository == null) {
+        throw StateError('Publishing requires an administrator.');
+      }
+      _publicationIds.add(script.id);
+      await _savePublications();
+      await _publicRepository.publish(script, publisherId);
+    } else if (_publicationIds.contains(script.id) || isPublished(script.id)) {
+      await _withdrawPublication(script.id);
+    }
   }
 
   @override

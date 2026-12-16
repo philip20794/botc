@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:blood_on_the_clocktower/components/select_gameset.dart';
 import 'package:blood_on_the_clocktower/l10n/app_localizations.dart';
 import 'package:blood_on_the_clocktower/models/botc_script.dart';
+import 'package:blood_on_the_clocktower/models/script_import.dart';
+import 'package:blood_on_the_clocktower/screens/custom_script_import_screen.dart';
 import 'package:blood_on_the_clocktower/services/account_service.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
 import 'package:blood_on_the_clocktower/services/game_state_service.dart';
@@ -92,6 +94,74 @@ void main() {
     account.dispose();
   });
 
+  testWidgets('publishes from the import preview and retries with the same ID',
+      (tester) async {
+    final scripts = ScriptService(publicRepository: cloud);
+    final account = _Account();
+    addTearDown(account.dispose);
+    addTearDown(scripts.dispose);
+    await scripts.ready;
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AccountService>.value(value: account),
+        ChangeNotifierProvider.value(value: scripts),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ScriptImportPreviewScreen(
+          initialDraft: ScriptImportResult(roles: const [
+            ImportedScriptRole(
+                index: 0, sourceId: 'imp', resolvedRoleId: 'imp'),
+          ]),
+        ),
+      ),
+    ));
+
+    final name = find.byKey(const ValueKey('scriptImportName'));
+    final toggle =
+        find.widgetWithText(SwitchListTile, 'Make available to everyone');
+    final confirm = find.byKey(const ValueKey('scriptImportConfirm'));
+    expect(toggle, findsNothing);
+    account.grantAdmin();
+    await tester.pump();
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    await tester.enterText(name, 'Public on import');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    final preview = find.byKey(const ValueKey('scriptImportPreview'));
+    final scrollable = find
+        .descendant(
+          of: preview,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(confirm, 250, scrollable: scrollable);
+    expect(cloud.published, isEmpty);
+
+    cloud.failPublication = true;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    final imported = scripts.customScripts.single;
+    expect(imported.name, 'Public on import');
+    expect(cloud.published, isEmpty);
+    expect(
+        find.text(
+            "The script was saved locally. Its availability couldn't be changed."),
+        findsOneWidget);
+
+    cloud.failPublication = false;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(scripts.customScripts.single.id, imported.id);
+    expect(cloud.published.single.id,
+        PublicScriptRepository.publicIdFor(imported.id));
+    expect(cloud.published.single.name, 'Public on import');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('withdraws a publication before deleting its local script', () async {
     final scripts = ScriptService(publicRepository: cloud);
     addTearDown(scripts.dispose);
@@ -169,6 +239,7 @@ void main() {
 class _PublicScripts implements PublicScriptRepository {
   final catalog = StreamController<PublicScriptCatalog>.broadcast(sync: true);
   List<BotcScript> published = [];
+  bool failPublication = false;
   bool failWithdrawal = false;
 
   @override
@@ -181,6 +252,9 @@ class _PublicScripts implements PublicScriptRepository {
 
   @override
   Future<void> publish(BotcScript script, String ownerId) async {
+    if (failPublication) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+    }
     final id = PublicScriptRepository.publicIdFor(script.id);
     update([
       BotcScript.fromJson({...script.toJson(), 'id': id})

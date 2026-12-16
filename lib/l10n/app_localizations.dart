@@ -1430,6 +1430,12 @@ abstract class AppLocalizations {
   /// **'Das Skript konnte nicht importiert werden.'**
   String get scriptImportError;
 
+  /// No description provided for @scriptImportedPublicationFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Skript wurde lokal gespeichert. Die Freigabe konnte nicht geändert werden.'**
+  String get scriptImportedPublicationFailed;
+
   /// No description provided for @scriptInvalidJson.
   ///
   /// In de, this message translates to:
