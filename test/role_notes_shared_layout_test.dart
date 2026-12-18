@@ -10,6 +10,32 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
+  test('Role Notes stores death marks independently of roles and layout',
+      () async {
+    final notes = RoleNotesService();
+    await notes.init();
+    expect(notes.isPlayerDead('Alice'), isFalse);
+
+    await notes.setRolesForPlayer('Alice', ['chef']);
+    await notes.togglePlayerAlive('Alice');
+    await notes.resetPositions(['Alice', 'Bob'], const Size(360, 652), 60);
+    expect(notes.isPlayerDead('Bob'), isFalse);
+
+    final reopened = RoleNotesService();
+    await reopened.init();
+    expect(reopened.isPlayerDead('Alice'), isTrue);
+    expect(reopened.roleImagesFor('Alice'), ['chef']);
+    await reopened.togglePlayerAlive('Alice');
+    expect(reopened.isPlayerDead('Alice'), isFalse);
+
+    final stored = RoleNotesService();
+    await stored.init();
+    expect(stored.isPlayerDead('Alice'), isFalse);
+    await stored.togglePlayerAlive('Alice');
+    await stored.ensureDefaultPositions(['Bob'], const Size(360, 652), 60);
+    expect(stored.isPlayerDead('Alice'), isFalse);
+  });
+
   test('Role Notes uses the configured player positions and keeps role notes',
       () async {
     const viewport = Size(360, 708);

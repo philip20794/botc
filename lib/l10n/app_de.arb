@@ -196,6 +196,18 @@
   "searchRoles": "Rollen suchen",
   "clearRoles": "L\u00f6schen",
   "clearAllRoleNotes": "Alle Verdachtsrollen l\u00f6schen?",
+  "roleNotesMarkDead": "{playerName} als tot markieren",
+  "@roleNotesMarkDead": {
+    "placeholders": {
+      "playerName": { "type": "String" }
+    }
+  },
+  "roleNotesMarkAlive": "{playerName} als lebend markieren",
+  "@roleNotesMarkAlive": {
+    "placeholders": {
+      "playerName": { "type": "String" }
+    }
+  },
   "maxFourRoles": "Maximal vier Rollen pro Spieler",
   "noRoleNotesYet": "Keine Rollen ausgew\u00e4hlt",
   "noRolesFound": "Keine Rollen gefunden",

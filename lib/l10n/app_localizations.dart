@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Alle Verdachtsrollen löschen?'**
   String get clearAllRoleNotes;
 
+  /// No description provided for @roleNotesMarkDead.
+  ///
+  /// In de, this message translates to:
+  /// **'{playerName} als tot markieren'**
+  String roleNotesMarkDead(String playerName);
+
+  /// No description provided for @roleNotesMarkAlive.
+  ///
+  /// In de, this message translates to:
+  /// **'{playerName} als lebend markieren'**
+  String roleNotesMarkAlive(String playerName);
+
   /// No description provided for @maxFourRoles.
   ///
   /// In de, this message translates to:

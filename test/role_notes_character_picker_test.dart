@@ -3,8 +3,10 @@ import 'package:blood_on_the_clocktower/components/select_character_component.da
 import 'package:blood_on_the_clocktower/l10n/app_localizations.dart';
 import 'package:blood_on_the_clocktower/models/character.dart';
 import 'package:blood_on_the_clocktower/screens/role_notes_character_picker_screen.dart';
+import 'package:blood_on_the_clocktower/screens/role_notes_screen.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
 import 'package:blood_on_the_clocktower/services/game_state_service.dart';
+import 'package:blood_on_the_clocktower/services/language_service.dart';
 import 'package:blood_on_the_clocktower/services/role_notes_service.dart';
 import 'package:blood_on_the_clocktower/services/script_service.dart';
 import 'package:blood_on_the_clocktower/services/settings_service.dart';
@@ -16,6 +18,74 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  testWidgets('Role Notes toggles the Playground death overlay per player',
+      (tester) async {
+    late CharacterService characters;
+    late GameStateService game;
+    late RoleNotesService notes;
+    late SettingsService settings;
+    late LanguageService language;
+    await tester.runAsync(() async {
+      characters = CharacterService();
+      game = GameStateService();
+      notes = RoleNotesService();
+      settings = SettingsService();
+      language = LanguageService();
+      await Future.wait([
+        characters.init(),
+        game.ready,
+        notes.init(),
+        settings.initialized,
+      ]);
+      await characters.loadAllCharactersFromJson(const Locale('en'));
+      game.playerNames = ['Alice', 'Bob'];
+      await notes.ensureDefaultPositions(
+        game.playerNames,
+        const Size(800, 544),
+        settings.characterKnobSize,
+        layoutSettings: settings,
+      );
+    });
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: characters),
+          ChangeNotifierProvider.value(value: game),
+          ChangeNotifierProvider.value(value: notes),
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: language),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RoleNotesScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final overlay = find.image(
+      const AssetImage('assets/images/dead_character_overlay.png'),
+    );
+    final aliceToggle =
+        find.byKey(const ValueKey('role-notes-toggle-alive-Alice'));
+    final bobToggle =
+        find.byKey(const ValueKey('role-notes-toggle-alive-Bob'));
+    expect(tester.widget<IconButton>(aliceToggle).tooltip, 'Mark Alice as dead');
+    expect(overlay, findsNothing);
+    await tester.tap(aliceToggle);
+    await tester.pumpAndSettle();
+    expect(overlay, findsOneWidget);
+    expect(tester.widget<IconButton>(aliceToggle).tooltip, 'Mark Alice as alive');
+    expect(tester.widget<IconButton>(bobToggle).tooltip, 'Mark Bob as dead');
+
+    await tester.tap(aliceToggle);
+    await tester.pumpAndSettle();
+    expect(overlay, findsNothing);
+  });
 
   testWidgets('Role Notes reuses the grouped selector and only saves on assign',
       (tester) async {

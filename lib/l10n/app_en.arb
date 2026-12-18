@@ -196,6 +196,8 @@
   "searchRoles": "Search roles",
   "clearRoles": "Clear",
   "clearAllRoleNotes": "Clear all role notes?",
+  "roleNotesMarkDead": "Mark {playerName} as dead",
+  "roleNotesMarkAlive": "Mark {playerName} as alive",
   "maxFourRoles": "Maximum four roles per player",
   "noRoleNotesYet": "No roles selected",
   "noRolesFound": "No roles found",

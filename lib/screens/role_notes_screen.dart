@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:blood_on_the_clocktower/components/app_background.dart';
+import 'package:blood_on_the_clocktower/custom_icons.dart';
 import 'package:blood_on_the_clocktower/models/responsive_layout_defaults.dart';
 import 'package:blood_on_the_clocktower/screens/role_notes_character_picker_screen.dart';
 import 'package:blood_on_the_clocktower/services/character_service.dart';
@@ -250,6 +251,7 @@ class _RoleNotesScreenState extends State<RoleNotesScreen> {
             _dragPositions.remove(playerName);
           });
         },
+        isDead: roleNotesService.isPlayerDead(playerName),
         isDragging: _draggingPlayerName == playerName,
       ),
     );
@@ -268,11 +270,14 @@ class _RoleNotesScreenState extends State<RoleNotesScreen> {
     required VoidCallback onDragStarted,
     required GestureDragUpdateCallback onDragUpdate,
     required VoidCallback onDragFinished,
+    required bool isDead,
     bool isDragging = false,
   }) {
     final roleTokenSize =
         _roleBadgeSizeFor(selectedRoleImages.length) * roleBadgeScale;
     final center = nodeSize / 2;
+    final strings = AppLocalizations.of(context)!;
+    final toggleSize = playerTokenSize * 0.48;
 
     return RepaintBoundary(
       child: Opacity(
@@ -328,6 +333,18 @@ class _RoleNotesScreenState extends State<RoleNotesScreen> {
                             ),
                           ),
                         ),
+                        if (isDead)
+                          Positioned(
+                            left: playerTokenSize * 0.15,
+                            top: playerTokenSize * 0.18,
+                            child: IgnorePointer(
+                              child: Image.asset(
+                                'assets/images/dead_character_overlay.png',
+                                width: playerTokenSize * 0.7,
+                                height: playerTokenSize * 0.7,
+                              ),
+                            ),
+                          ),
                         Positioned(
                           left: playerTokenSize * 0.05,
                           top: playerTokenSize * 0.75,
@@ -386,6 +403,29 @@ class _RoleNotesScreenState extends State<RoleNotesScreen> {
                   roleTokenSize,
                   duplicateRoleImages.contains(selectedRoleImages[i]),
                 ),
+              Positioned(
+                left: center - playerTokenSize * 0.57,
+                top: center - playerTokenSize * 0.57,
+                child: SizedBox.square(
+                  dimension: toggleSize,
+                  child: IconButton(
+                    key: ValueKey('role-notes-toggle-alive-$playerName'),
+                    tooltip: isDead
+                        ? strings.roleNotesMarkAlive(playerName)
+                        : strings.roleNotesMarkDead(playerName),
+                    onPressed: () =>
+                        Provider.of<RoleNotesService>(context, listen: false)
+                            .togglePlayerAlive(playerName),
+                    padding: EdgeInsets.zero,
+                    iconSize: toggleSize * 0.58,
+                    style: IconButton.styleFrom(
+                      backgroundColor: GrimoireColors.deepViolet,
+                      foregroundColor: GrimoireColors.ivory,
+                    ),
+                    icon: Icon(isDead ? CustomIcons.life : CustomIcons.grave),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

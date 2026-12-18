@@ -616,6 +616,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearAllRoleNotes => 'Alle Verdachtsrollen löschen?';
 
   @override
+  String roleNotesMarkDead(String playerName) {
+    return '$playerName als tot markieren';
+  }
+
+  @override
+  String roleNotesMarkAlive(String playerName) {
+    return '$playerName als lebend markieren';
+  }
+
+  @override
   String get maxFourRoles => 'Maximal vier Rollen pro Spieler';
 
   @override

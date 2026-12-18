@@ -9,11 +9,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class RoleNotesService extends ChangeNotifier {
   final String _storagePlayerPositionsKey = 'role_notes_player_positions';
   final String _storagePlayerRolesKey = 'role_notes_player_roles';
+  static const _storageDeadPlayersKey = 'role_notes_dead_players';
   static const _storageLayoutSignatureKey = 'role_notes_layout_signature_v1';
   String? _layoutSignature;
   final Future<SharedPreferences> _prefs = SharedPreferences.getInstance();
   final Map<String, Offset> _playerPositions = {};
   final Map<String, List<String>> _playerRoleImages = {};
+  final Set<String> _deadPlayers = {};
 
   RoleNotesService() {
     init();
@@ -23,11 +25,24 @@ class RoleNotesService extends ChangeNotifier {
     final prefs = await _prefs;
     _loadPlayerPositions(prefs);
     _loadPlayerRoles(prefs);
+    _deadPlayers
+      ..clear()
+      ..addAll(prefs.getStringList(_storageDeadPlayersKey) ?? const []);
     _layoutSignature = prefs.getString(_storageLayoutSignatureKey);
     notifyListeners();
   }
 
   Offset? positionOf(String playerName) => _playerPositions[playerName];
+
+  bool isPlayerDead(String playerName) => _deadPlayers.contains(playerName);
+
+  Future<void> togglePlayerAlive(String playerName) async {
+    if (!_deadPlayers.remove(playerName)) {
+      _deadPlayers.add(playerName);
+    }
+    notifyListeners();
+    await _saveDeadPlayers();
+  }
 
   List<String> roleImagesFor(String playerName) =>
       List.unmodifiable(_playerRoleImages[playerName] ?? const []);
@@ -49,6 +64,9 @@ class RoleNotesService extends ChangeNotifier {
       return true;
     }
     final playerNameSet = playerNames.toSet();
+    if (_deadPlayers.any((name) => !playerNameSet.contains(name))) {
+      return true;
+    }
     if (_playerPositions.keys.any((name) => !playerNameSet.contains(name))) {
       return true;
     }
@@ -80,6 +98,9 @@ class RoleNotesService extends ChangeNotifier {
     final playerNameSet = playerNames.toSet();
     var positionsChanged = false;
     var rolesChanged = false;
+    final previousDeadCount = _deadPlayers.length;
+    _deadPlayers.retainAll(playerNameSet);
+    final deadPlayersChanged = previousDeadCount != _deadPlayers.length;
 
     _playerPositions.removeWhere((playerName, position) {
       final shouldRemove = !playerNameSet.contains(playerName);
@@ -143,12 +164,15 @@ class RoleNotesService extends ChangeNotifier {
     if (rolesChanged) {
       await _savePlayerRoles();
     }
+    if (deadPlayersChanged) {
+      await _saveDeadPlayers();
+    }
     if (signature != null && _layoutSignature != signature) {
       _layoutSignature = signature;
       final prefs = await _prefs;
       await prefs.setString(_storageLayoutSignatureKey, signature);
     }
-    if (positionsChanged || rolesChanged) {
+    if (positionsChanged || rolesChanged || deadPlayersChanged) {
       notifyListeners();
     }
   }
@@ -333,6 +357,11 @@ class RoleNotesService extends ChangeNotifier {
     final prefs = await _prefs;
     await prefs.setString(
         _storagePlayerRolesKey, jsonEncode(_playerRoleImages));
+  }
+
+  Future<void> _saveDeadPlayers() async {
+    final prefs = await _prefs;
+    await prefs.setStringList(_storageDeadPlayersKey, _deadPlayers.toList());
   }
 
   bool _sameRoleImages(List<String> a, List<String> b) {
